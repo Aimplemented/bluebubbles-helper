@@ -1110,7 +1110,9 @@ NSMutableArray* vettedAliases;
                 // either reply to an existing thread or create a new thread
                 if (message.threadIdentifier != nil) {
                     identifier = message.threadIdentifier;
-                } else if (item != nil) {
+                } else if (item != nil && [item isKindOfClass:NSClassFromString(@"IMMessagePartChatItem")] && [item respondsToSelector:@selector(index)]) {
+                    // Guard against IMTypingChatItem and other subclasses that don't
+                    // implement -index (crashes on macOS 15.3.1+)
                     identifier = IMCreateThreadIdentifierForMessagePartChatItem(item);
                 }
                 createMessage(attributedString, subjectAttributedString, effectId, identifier, nil, nil, NSMakeRange(0, 0), nil, transfers, isAudioMessage, ddScan);
